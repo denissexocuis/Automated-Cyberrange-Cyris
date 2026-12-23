@@ -43,23 +43,7 @@ Funciona en cualquier SO (Arch, Fedora, etc.).
 Primero instala Vagrant + libvirt según tu sistema siguiendo las instrucciones en la página oficial.
 https://developer.hashicorp.com/vagrant/install#linux
 
-#### Arch Linux (pacman)
-```bash
-sudo pacman -Syu
-sudo pacman -S vagrant libvirt qemu-full dnsmasq
-sudo usermod -aG libvirt $USER
-sudo systemctl enable --now libvirtd
-vagrant plugin install vagrant-libvirt
-```
-
-> después de instalar, cierra sesión y vuelve a entrar para que aplique
-> el grupo `libvirt`. Y como CyRIS crea VMs dentro de la VM, activa **KVM anidado**:
-> ```bash
-> cat /sys/module/kvm_intel/parameters/nested   # debe decir Y  (en AMD: kvm_amd)
-> # si dice N:
-> echo "options kvm_intel nested=1" | sudo tee /etc/modprobe.d/kvm-nested.conf
-> # y reinicia
-> ```
+Si tu distro no se encuentra, se puede instalar con el binario oficial de HashiCorp que se encuentra también en la página oficial, la carpeta se mueve a /usr/local/bin/.
 
 Cierra sesión y vuelve a entrar (para que aplique el grupo `libvirt`). Luego, desde el repo:
 ```bash
