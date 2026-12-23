@@ -40,28 +40,13 @@ Primero clona el repo, después elige una de las dos opciones:
 ### Opción 1 - Vagrant
 Funciona en cualquier SO (Arch, Fedora, etc.).
 
-Primero instala Vagrant + libvirt según tu sistema:
-
-#### Debian / Ubuntu (apt)
-```bash
-sudo apt update
-sudo apt install -y vagrant qemu-system libvirt-daemon-system libvirt-dev build-essential ruby-dev
-sudo usermod -aG libvirt $USER
-sudo systemctl enable --now libvirtd
-vagrant plugin install vagrant-libvirt
-```
-
-#### Fedora (dnf)
-```bash
-sudo dnf install -y @virtualization vagrant vagrant-libvirt
-sudo usermod -aG libvirt $USER
-sudo systemctl enable --now libvirtd
-```
-> En Fedora `vagrant-libvirt` ya viene como paquete, no hace falta el `plugin install`.
+Primero instala Vagrant + libvirt según tu sistema siguiendo las instrucciones en la página oficial.
+https://developer.hashicorp.com/vagrant/install#linux
 
 #### Arch Linux (pacman)
 ```bash
-sudo pacman -S --needed vagrant libvirt qemu-full dnsmasq base-devel
+sudo pacman -Syu
+sudo pacman -S vagrant libvirt qemu-full dnsmasq
 sudo usermod -aG libvirt $USER
 sudo systemctl enable --now libvirtd
 vagrant plugin install vagrant-libvirt
