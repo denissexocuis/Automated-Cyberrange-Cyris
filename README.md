@@ -49,14 +49,14 @@ sudo apt install -y vagrant qemu-system libvirt-daemon-system libvirt-dev build-
 sudo usermod -aG libvirt $USER
 sudo systemctl enable --now libvirtd
 vagrant plugin install vagrant-libvirt
-​```
+```
 
 #### Fedora (dnf)
 ```bash
 sudo dnf install -y @virtualization vagrant vagrant-libvirt
 sudo usermod -aG libvirt $USER
 sudo systemctl enable --now libvirtd
-​```
+```
 > En Fedora `vagrant-libvirt` ya viene como paquete, no hace falta el `plugin install`.
 
 #### Arch Linux (pacman)
@@ -65,7 +65,7 @@ sudo pacman -S --needed vagrant libvirt qemu-full dnsmasq base-devel
 sudo usermod -aG libvirt $USER
 sudo systemctl enable --now libvirtd
 vagrant plugin install vagrant-libvirt
-​```
+```
 
 > después de instalar, cierra sesión y vuelve a entrar para que aplique
 > el grupo `libvirt`. Y como CyRIS crea VMs dentro de la VM, activa **KVM anidado**:
@@ -81,7 +81,7 @@ Cierra sesión y vuelve a entrar (para que aplique el grupo `libvirt`). Luego, d
 vagrant up        # crea la VM Debian 13 + instala CyRIS (corre provision.sh solo)
 vagrant ssh       # entras a la VM
 cd /home/vagrant/proyecto
-​```
+```
 
 ### Opción 2 — Debian 13 (nativo o en VM)
 Si ya tienes Debian 13:
