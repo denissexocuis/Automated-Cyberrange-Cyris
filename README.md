@@ -43,7 +43,7 @@ Funciona en cualquier SO (Arch, Fedora, etc.).
 Primero instala Vagrant + libvirt según tu sistema:
 
 #### Debian / Ubuntu (apt)
-​```bash
+```bash
 sudo apt update
 sudo apt install -y vagrant qemu-system libvirt-daemon-system libvirt-dev build-essential ruby-dev
 sudo usermod -aG libvirt $USER
@@ -52,7 +52,7 @@ vagrant plugin install vagrant-libvirt
 ​```
 
 #### Fedora (dnf)
-​```bash
+```bash
 sudo dnf install -y @virtualization vagrant vagrant-libvirt
 sudo usermod -aG libvirt $USER
 sudo systemctl enable --now libvirtd
@@ -60,7 +60,7 @@ sudo systemctl enable --now libvirtd
 > En Fedora `vagrant-libvirt` ya viene como paquete, no hace falta el `plugin install`.
 
 #### Arch Linux (pacman)
-​```bash
+```bash
 sudo pacman -S --needed vagrant libvirt qemu-full dnsmasq base-devel
 sudo usermod -aG libvirt $USER
 sudo systemctl enable --now libvirtd
@@ -77,7 +77,7 @@ vagrant plugin install vagrant-libvirt
 > ```
 
 Cierra sesión y vuelve a entrar (para que aplique el grupo `libvirt`). Luego, desde el repo:
-​```bash
+```bash
 vagrant up        # crea la VM Debian 13 + instala CyRIS (corre provision.sh solo)
 vagrant ssh       # entras a la VM
 cd /home/vagrant/proyecto
@@ -91,7 +91,7 @@ sudo ./provision.sh      # instala CyRIS + libvirt + dependencias
 ```
 
 ### Ya con CyRIS listo en cualquiera de las dos opciones:
-1. Coloca las **imágenes base** en `base-images/` (no vienen en Git, pesan GB — van en un drive del equipo).
+1. Coloca las **imágenes base** en `base-images/
 2. Ajusta en `cyber_range.yml` el usuario y las rutas `.xml` de tus imágenes.
 3. Levanta el range:
 ```bash
