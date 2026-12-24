@@ -2,11 +2,20 @@
 # Limpia por completo un rango antes de reintentar:
 #  dominios base, clones y bridges huérfanos. Scope: qemu:///session.
 #  (Adaptado del servicio social al cyber range del proyecto.)
+#
+#  Uso normal:   ./reset_range.sh [range_id]
+#  Caso especial (cyris en otra ruta):
+#       CYRIS_DIR=~/cyberrange/cyris ./reset_range.sh 101
 
 set -u
 
 RANGE_ID="${1:-101}"
-CYBER_RANGE_DIR="$HOME/cyris/cyber_range"
+
+# Misma lógica de ruta que init_cyberrange.sh: por defecto cyris dentro del repo,
+# override con CYRIS_DIR para casos especiales.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CYRIS_DIR="${CYRIS_DIR:-$SCRIPT_DIR/cyris}"
+CYBER_RANGE_DIR="$CYRIS_DIR/cyber_range"
 
 # >>> AJUSTA esto a los guest_id de tu cyber_range.yml <<<
 VMS="linux-target win-target"

@@ -9,8 +9,13 @@ set -uo pipefail
 
 CYRIS_USER="${SUDO_USER:-$USER}"
 CYRIS_HOME="$(getent passwd "$CYRIS_USER" | cut -d: -f6)"
-CYRIS_DIR="$CYRIS_HOME/cyris"
-RANGE_DIR="$CYRIS_HOME/cyris/cyber_range"
+
+# CyRIS se clona DENTRO de este repo (junto a instalar.sh), no en el home.
+# Asi la carpeta 'cyris' queda en el mismo lugar que el git clone del repo,
+# sin importar donde lo clonen (se calcula desde la ubicacion del script).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CYRIS_DIR="$SCRIPT_DIR/cyris"
+RANGE_DIR="$CYRIS_DIR/cyber_range"
 
 if [[ $EUID -ne 0 ]]; then
   echo "Corre:  sudo ./instalar.sh" ; exit 1
@@ -76,6 +81,12 @@ if [[ -f "$CYRIS_DIR/requirements.txt" ]]; then
   sudo -u "$CYRIS_USER" pip3 install --user --break-system-packages -r "$CYRIS_DIR/requirements.txt" \
     || sudo -u "$CYRIS_USER" pip3 install --user -r "$CYRIS_DIR/requirements.txt"
 fi
+
+# CyRIS importa boto3 (SDK de AWS) al inicio de cyris.py aunque uses solo KVM.
+# Si falta, truena con "No module named 'boto3'". Lo instalamos explícito.
+echo "==> Instalando boto3 (lo requiere cyris.py aunque no uses AWS)..."
+sudo -u "$CYRIS_USER" pip3 install --user --break-system-packages boto3 \
+  || sudo -u "$CYRIS_USER" pip3 install --user boto3
 
 # Parchar y correr HOST-PREPARE.sh
 # Fixes :
