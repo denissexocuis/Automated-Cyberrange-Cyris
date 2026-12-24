@@ -52,6 +52,15 @@ echo "==> Asegurando red libvirt 'default' (192.168.122.0/24)..."
 virsh --connect qemu:///system net-autostart default 2>/dev/null || true
 virsh --connect qemu:///system net-start default 2>/dev/null || true
 
+# Permitir que las VMs en scope SESSION se conecten al bridge virbr0 mediante
+# qemu-bridge-helper. Sin esto, arrancar un clon falla con:
+#   "failed to parse default acl file /etc/qemu/bridge.conf"
+echo "==> Configurando qemu-bridge-helper (scope session)..."
+mkdir -p /etc/qemu
+grep -qxF 'allow virbr0' /etc/qemu/bridge.conf 2>/dev/null || echo 'allow virbr0' >> /etc/qemu/bridge.conf
+chmod 644 /etc/qemu/bridge.conf
+chmod u+s /usr/lib/qemu/qemu-bridge-helper 2>/dev/null || true
+
 # Scope SESSION: virsh/virt-install usan
 # qemu:///session por defecto. Las VMs corren como tu usuario, sin root.
 # (Usa los scripts correr_rango.sh / reset_range.sh para el flujo de session.)
