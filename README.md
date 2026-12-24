@@ -32,7 +32,7 @@ A diferencia de Podman/Docker, **aísla a nivel de VM** (no comparte kernel) y *
 
 ```bash
 # 1. Clona y entra al repo
-git clone <URL-del-repo> Automated-Cyberrange-Cyris
+git clone https://github.com/denissexocuis/Automated-Cyberrange-Cyris
 cd Automated-Cyberrange-Cyris
 
 # 2. Permisos a los scripts
