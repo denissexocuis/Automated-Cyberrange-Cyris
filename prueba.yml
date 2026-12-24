@@ -1,0 +1,49 @@
+# prueba, sin vulnerabilidades
+# validar que CentOS 7 y Windows 7 clonan, arrancan y tienen ip
+# y que CyRIS puede entrar a configurarlos (add_account).
+
+- host_settings:
+  - id: host_1
+    mgmt_addr: 127.0.0.1
+    virbr_addr: 192.168.122.1        # el bridge del Debian del proyecto
+    account: denixo                   # tu usuario
+
+- guest_settings:
+  # nodo Linux, CentOS 7, la basevm de muestra de CyRIS)
+  - id: linux-target
+    basevm_host: host_1
+    basevm_config_file: /home/denixo/cyberrange/cyris/images/basevm.xml
+    basevm_type: kvm
+    basevm_os_type: centos.7         
+    tasks:
+      - add_account:
+        - account: trainee
+          passwd: trainee123
+
+  # nodo Windows 7
+  - id: win-target
+    basevm_host: host_1
+    basevm_config_file: /home/denixo/cyberrange/cyris/images/basevm_win7.xml
+    basevm_type: kvm
+    basevm_os_type: windows.7
+    tasks:
+      - add_account:
+        - account: trainee
+          passwd: Trainee123.
+
+- clone_settings:
+  - range_id: 101
+    hosts:
+    - host_id: host_1
+      instance_number: 1
+      guests:
+      - guest_id: linux-target
+        number: 1
+        entry_point: true
+      - guest_id: win-target
+        number: 1
+      topology:
+      - type: custom
+        networks:
+        - name: office
+          members: 'linux-target.eth0, win-target.eth0'
