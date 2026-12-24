@@ -1,0 +1,15 @@
+# CyRIS (se clona con instalar.sh) + imágenes base pesadas → NO van a git
+cyris/
+
+# Por si alguna imagen queda fuera de cyris/
+*.qcow2
+*.tgz
+*.iso
+basevm
+basevm_win7
+
+# Temporales / logs
+*.log
+creation.log
+__pycache__/
+*.pyc
