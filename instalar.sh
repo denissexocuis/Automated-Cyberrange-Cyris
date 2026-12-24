@@ -40,6 +40,13 @@ chmod 440 /etc/sudoers.d/90-cyris-$CYRIS_USER
 
 systemctl enable --now libvirtd
 
+# Asegurar la red por defecto de libvirt (192.168.122.0/24).
+# Es la red que usa el range y la que coincide con el initif del nodo Windows 7.
+# Se maneja en scope SYSTEM (por eso --connect qemu:///system; el script corre como root).
+echo "==> Asegurando red libvirt 'default' (192.168.122.0/24)..."
+virsh --connect qemu:///system net-autostart default 2>/dev/null || true
+virsh --connect qemu:///system net-start default 2>/dev/null || true
+
 # Scope SESSION: virsh/virt-install usan
 # qemu:///session por defecto. Las VMs corren como tu usuario, sin root.
 # (Usa los scripts correr_rango.sh / reset_range.sh para el flujo de session.)
@@ -85,7 +92,7 @@ if [[ -f "$CYRIS_DIR/HOST-PREPARE.sh" ]]; then
     || echo "   (Terminó con avisos. Normales en Debian: libvirt-bin / ubuntu-vm-builder no existen, se ignoran.)"
 fi
 
-# Generar CONFIG 
+# Generar CONFIG
 echo "==> Generando CONFIG..."
 mkdir -p "$RANGE_DIR"; chown -R "$CYRIS_USER:$CYRIS_USER" "$RANGE_DIR"
 cat > "$CYRIS_DIR/CONFIG" <<EOF
@@ -105,8 +112,9 @@ cat <<EOF
  Verifica antes de seguir:
    virsh list --all                       # sin error de permisos
    egrep -c '(vmx|svm)' /proc/cpuinfo     # > 0
+   virsh --connect qemu:///system net-list  # 'default' activa (192.168.122.0/24)
 
- Coloca tus imágenes base en  base-images/  y lanza el range:
+ Coloca tus imágenes base en  images/  y lanza el range:
    python3 $CYRIS_DIR/main/cyris.py  cyber_range.yml  $CYRIS_DIR/CONFIG
 
  Destruir:
