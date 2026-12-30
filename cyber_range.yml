@@ -17,6 +17,13 @@
       - add_account:
         - account: trainee
           passwd: trainee123
+	# vul6- movimiento lateral
+      - copy_content:
+	- src: /home/denixo/Automated-Cyberrange-Cyris/vulns/linux/06_mov_lateral/setup.sh
+        - dst: /root
+      - execute_progam:
+	- program: /root/setup.sh
+          interpreter: bash
 
   # nodo Windows 7
   - id: win-target
