@@ -55,7 +55,7 @@ cd cyris/images
 tar xzf basevm.tgz
 tar xzf basevm_win7.tgz
 cd ../..
-#    pon la LLAVE PRIVADA del proyecto en ~/.ssh/id_rsa  (chmod 600)
+#    (la llave SSH del proyecto se configura aparte — ver sección "Llave SSH del proyecto")
 ```
 
 **6. Ajusta `cyber_range.yml`:** solo 2 cosas — tu `account` y las rutas `basevm_config_file`:
@@ -74,8 +74,32 @@ cd ../..
 
 > Los `.xml` del Drive ya vienen listos para Debian. Solo se debe ajustar la ruta.
 
-> 🔒 **Seguridad:** la **llave privada** NO va en este repo (es público) ni en un Drive de link público.
-> En el repo solo va lo ligero (scripts, docs, YAML).
+---
+
+## 🔑 Llave SSH del proyecto
+
+CyRIS entra por SSH a las VMs para configurarlas. La llave **pública** ya está horneada dentro de
+las imágenes; cada integrante necesita la llave **privada** (`cyberrange_key`) en su máquina. Se
+configura **una sola vez**:
+
+```bash
+mkdir -p ~/.ssh
+mv cyberrange_key ~/.ssh/cyberrange_key    # la privada te la pasa el equipo (canal privado)
+chmod 600 ~/.ssh/cyberrange_key
+nano ~/.ssh/config                          # agrega el bloque de abajo
+```
+
+Bloque para `~/.ssh/config` (hace que SSH use esta llave solo para las IPs del lab, sin tocar tu `id_rsa` personal):
+
+```
+Host 192.168.122.* 101.1.1.*
+    IdentityFile ~/.ssh/cyberrange_key
+    IdentitiesOnly yes
+```
+
+> 🔒 **Seguridad:** la **llave privada** NO va en este repo (es público) ni en un Drive de link
+> público. Se comparte **directo entre el equipo** (USB, mensaje privado, o Drive compartido solo
+> con sus correos). En el repo solo va lo ligero (scripts, docs, YAML).
 
 ---
 
