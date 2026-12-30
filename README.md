@@ -5,6 +5,12 @@ vulnerabilidades** + hardware **BlueDucky**. EE Pentesting, Universidad Veracruz
 
 > ⚠️ Entorno aislado, datos ficticios, sin malware real ni propagable. Uso académico.
 
+## 📖 Documentación
+- **Ficha de instalación (explicación completa, paso a paso):** [`ficha_instalacion.html`](ficha_instalacion.html)
+- **Cómo agregar vulnerabilidades, acceder a las VMs y ver sus IPs:** [`vulns/GUIA_VULNERABILIDADES.md`](vulns/GUIA_VULNERABILIDADES.md)
+- **Cómo se preparó la imagen de Windows 7:** [`preparar_win7/README_win7.md`](preparar_win7/README_win7.md)
+- **Imágenes base (del Drive del equipo):** [carpeta de Drive](https://drive.google.com/drive/folders/1T-sK7-4-k_UC5KkgiPZdaElVaC1mPUYG?usp=sharing)
+
 ---
 
 ## ¿Qué es CyRIS?
@@ -45,10 +51,11 @@ sudo ./instalar.sh
 
 # 5. Descarga las imágenes base del Drive y extráelas
 cd cyris/images
-#    baja del Drive:  basevm.tgz (CentOS 7)  y  basevm_win7.tgz (Windows 7)
+#    baja del Drive (link en Documentación):  basevm.tgz (CentOS 7)  y  basevm_win7.tgz (Windows 7)
 tar xzf basevm.tgz
 tar xzf basevm_win7.tgz
 cd ../..
+#    pon la LLAVE PRIVADA del proyecto en ~/.ssh/id_rsa  (chmod 600)
 ```
 
 **6. Ajusta `cyber_range.yml`:** solo 2 cosas — tu `account` y las rutas `basevm_config_file`:
@@ -67,6 +74,9 @@ cd ../..
 
 > Los `.xml` del Drive ya vienen listos para Debian. Solo se debe ajustar la ruta.
 
+> 🔒 **Seguridad:** la **llave privada** NO va en este repo (es público) ni en un Drive de link público.
+> En el repo solo va lo ligero (scripts, docs, YAML).
+
 ---
 
 ## Levantar / destruir el range
@@ -75,6 +85,10 @@ cd ../..
 ./init_cyberrange.sh 101 cyris/images/cyber_range.yml   # levanta (instancia + permisos + arranca)
 ./reset_range.sh 101                                     # destruye y limpia
 ```
+
+> Déjalo correr con paciencia (la copia de Win7 tarda varios minutos; no presiones Ctrl+C).
+> Al final, los 2 nodos deben salir **ejecutando** en `virsh --connect qemu:///session list --all`.
+> (CyRIS puede decir "FAILURE" por permisos en scope session, pero el script recupera los clones.)
 
 > Si tu CyRIS está en otra ruta, antepón `CYRIS_DIR=/ruta/a/cyris` al comando.
 > Ejemplo: `CYRIS_DIR=~/cyberrange/cyris ./init_cyberrange.sh 101 cyris/images/cyber_range.yml`
@@ -87,9 +101,13 @@ Cada vuln es un script que CyRIS aplica solo (vía el YAML). **Guía completa en
 [`vulns/GUIA_VULNERABILIDADES.md`](vulns/GUIA_VULNERABILIDADES.md)** — explica cómo agregarlas,
 cómo acceder a cada VM y cómo ver sus IPs.
 
+Flujo corto:
 1. Copia `vulns/linux/00_plantilla/` → `vulns/linux/NN_nombre/` y edita su `setup.sh`.
 2. En `cyber_range.yml`, sube el script con `copy_content` y córrelo con `execute_program`.
 3. `./reset_range.sh 101` → `./init_cyberrange.sh 101 ...`
+
+**Ejemplo listo:** [`vulns/linux/01_sudo_debil/`](vulns/linux/01_sudo_debil/) — escalada de privilegios
+por sudo mal configurado (con su `setup.sh` y explicación de cómo explotarla).
 
 ---
 
@@ -97,6 +115,8 @@ cómo acceder a cada VM y cómo ver sus IPs.
 
 ```
 Automated-Cyberrange-Cyris/
+├── README.md
+├── ficha_instalacion.html # guía visual completa (paso a paso + errores)
 ├── instalar.sh            # instala CyRIS + dependencias
 ├── init_cyberrange.sh     # levanta el range
 ├── reset_range.sh         # destruye / limpia
@@ -104,14 +124,15 @@ Automated-Cyberrange-Cyris/
 ├── Vagrantfile            # opción para otros SO
 ├── vulns/
 │   ├── GUIA_VULNERABILIDADES.md
-│   ├── linux/00_plantilla/   # copiar para cada vuln
+│   ├── linux/00_plantilla/    # copiar para cada vuln
+│   ├── linux/01_sudo_debil/   # ejemplo listo
 │   └── windows/
 ├── preparar_win7/         # cómo se preparó la imagen base de Windows 7
 └── cyris/                 # CyRIS (lo clona instalar.sh) — en .gitignore
     └── images/            # bases .qcow2 + .xml (del Drive) — en .gitignore
 ```
 
-> `.gitignore` debe incluir `cyris/` (clon aparte + GB de imágenes, no va a git).
+> `.gitignore` incluye `cyris/` (clon aparte + GB de imágenes, no va a git).
 
 ---
 
