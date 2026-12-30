@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha de Instalación — CyRIS en Debian 12/13</title>
+<style>
+  :root{
+    --bg:#f6f8fc; --card:#ffffff; --ink:#1c2432; --muted:#5b6b85;
+    --line:#e2e8f3; --accent:#2f6df6; --code:#f1f4fb; --codeink:#2a3550;
+    --o:#e8730c; --y:#c9960a; --b:#2f6df6; --g:#1ba35a; --p:#8a4fd6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 22px 80px}
+  header{margin-bottom:30px}
+  h1{font-size:1.95rem;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:1.02rem;margin:0}
+  h2{font-size:1.32rem;margin:40px 0 8px;letter-spacing:-.01em;
+    border-bottom:2px solid var(--line);padding-bottom:8px}
+  h3{font-size:1.05rem;margin:20px 0 6px}
+  p{margin:10px 0}
+  code{background:var(--code);color:var(--codeink);padding:2px 6px;border-radius:5px;font-size:.88em;
+    font-family:"SF Mono",Menlo,Consolas,monospace}
+  pre{background:#0f1626;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.84rem;line-height:1.55}
+  pre code{background:none;padding:0;color:#d7e3ff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:16px 0;
+    box-shadow:0 1px 3px rgba(20,40,80,.05)}
+  .muted{color:var(--muted)}
+  ul{margin:10px 0;padding-left:22px} li{margin:7px 0}
+  .pill{display:inline-block;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;
+    text-transform:uppercase;letter-spacing:.04em;vertical-align:middle}
+  .tag-auto{background:#e3f6ec;color:#148048;border:1px solid #bfe8d0}
+  .tag-img{background:#fcf3d9;color:#9a7206;border:1px solid #f0e0a8}
+  .tag-env{background:#f1e8fc;color:#6e36ba;border:1px solid #e0cdf6}
+  .step{display:flex;gap:16px;margin:18px 0}
+  .num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;
+    font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+  .step-body{flex:1;padding-top:2px}
+  .step-body h3{margin:0 0 6px}
+  .why{background:#eef3ff;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+    padding:8px 14px;margin:8px 0;font-size:.92rem;color:#2a4780}
+  .cat{border-left:4px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+  .cat.o{border-color:var(--o)} .cat.y{border-color:var(--y)} .cat.b{border-color:var(--b)}
+  .cat.g{border-color:var(--g)} .cat.p{border-color:var(--p)}
+  .cat h3{margin:0 0 4px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+  .note{background:#fff8e8;border:1px solid #f0e2b8;border-radius:10px;padding:12px 16px;margin:14px 0;font-size:.93rem}
+  .ok{background:#eefaf2;border:1px solid #c5ead5;border-radius:10px;padding:12px 16px;margin:14px 0;font-size:.93rem}
+  a{color:var(--accent)}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Ficha de Instalación — CyRIS en Debian 12/13</h1>
+  <p class="sub">Guía paso a paso: qué necesitas, cómo instalarlo, cómo levantar el cyberrange y cómo agregar vulnerabilidades. · Proyecto EE Pentesting, UV</p>
+</header>
+
+<h2>0 · Antes de empezar — ¿qué necesitas?</h2>
+<div class="card">
+  <p>Reúne esto <b>primero</b>, antes de instalar nada:</p>
+  <ul>
+    <li><b>Una máquina con Debian 12 o 13</b> (nativa o en VM). Si va en VM, activa <b>nested KVM</b>.</li>
+    <li><b>CPU con virtualización</b> (VT-x / AMD-V). Verifica con <code>egrep -c '(vmx|svm)' /proc/cpuinfo</code> → debe dar &gt; 0.</li>
+    <li><b>8 GB de RAM</b> y <b>~25–30 GB de disco libre</b> (las bases + los clones pesan).</li>
+    <li><b>Internet</b> (para instalar dependencias).</li>
+    <li>Del <b>Drive del equipo</b>: las imágenes base (<code>basevm.tgz</code>, <code>basevm_win7.tgz</code>) y la <b>llave privada del proyecto</b>.</li>
+  </ul>
+</div>
+
+<h2>1 · ¿Qué es CyRIS?</h2>
+<div class="card">
+  <p><b>CyRIS</b> (Cyber Range Instantiation System, JAIST) es un orquestador de cyberranges. Le das una
+  <b>descripción en YAML</b> + <b>imágenes base</b>, y él solo clona las VMs, arma la red, crea cuentas y
+  aplica las vulnerabilidades. A diferencia de Podman/Docker, <b>aísla a nivel de VM</b> y <b>sí corre Windows</b>.</p>
+  <p class="muted">Nota: CyRIS está soportado oficialmente en <b>Ubuntu</b> (scope <code>system</code>, con root).
+  Este proyecto lo adapta a <b>Debian 12/13</b> en scope <code>session</code> (sin root). Por eso el <code>instalar.sh</code>
+  trae varios ajustes (sección 5).</p>
+</div>
+
+<h2>2 · Instalación paso a paso</h2>
+
+<div class="step"><div class="num">1</div><div class="step-body">
+  <h3>Clona el repositorio y dale permisos</h3>
+  <pre><code>git clone https://github.com/denissexocuis/Automated-Cyberrange-Cyris
+cd Automated-Cyberrange-Cyris
+chmod +x *.sh</code></pre>
+</div></div>
+
+<div class="step"><div class="num">2</div><div class="step-body">
+  <h3>Corre el instalador</h3>
+  <pre><code>sudo ./instalar.sh</code></pre>
+  <div class="why">Esto instala KVM/libvirt y dependencias, configura la red, y <b>clona CyRIS dentro del repo</b>
+  (carpeta <code>cyris/</code>). Deja listo todo el lado del host (ver sección 5).</div>
+</div></div>
+
+<div class="step"><div class="num">3</div><div class="step-body">
+  <h3>Cierra sesión y vuelve a entrar</h3>
+  <p class="muted">Necesario para que apliquen los grupos <code>libvirt</code> y <code>kvm</code> a tu usuario.</p>
+</div></div>
+
+<div class="step"><div class="num">4</div><div class="step-body">
+  <h3>Descarga las imágenes base y la llave del Drive</h3>
+  <pre><code>cd cyris/images
+# baja del Drive: basevm.tgz (CentOS 7) y basevm_win7.tgz (Windows 7)
+tar xzf basevm.tgz
+tar xzf basevm_win7.tgz
+cd ../..</code></pre>
+  <div class="why">Las imágenes NO están en git (pesan GB). Vienen ya arregladas para Debian; solo las extraes.</div>
+  <p style="margin-top:12px">La <b>llave privada del proyecto</b> (<code>cyberrange_key</code>) la configuras una vez:</p>
+  <pre><code>mkdir -p ~/.ssh
+mv cyberrange_key ~/.ssh/cyberrange_key   # te la pasa el equipo por canal privado
+chmod 600 ~/.ssh/cyberrange_key
+# agrega a ~/.ssh/config:
+#   Host 192.168.122.* 101.1.1.*
+#       IdentityFile ~/.ssh/cyberrange_key
+#       IdentitiesOnly yes</code></pre>
+  <div class="why">CyRIS usa esta llave para entrar por SSH a las VMs. La pública ya viene horneada en
+  las imágenes; la privada se comparte <b>directo entre el equipo</b> (nunca en el repo ni en Drive público).</div>
+</div></div>
+
+<div class="step"><div class="num">5</div><div class="step-body">
+  <h3>Ajusta el <code>cyber_range.yml</code></h3>
+  <p>Solo 2 cosas: tu <b>usuario</b> y las <b>rutas</b> de las imágenes.</p>
+  <pre><code>- host_settings:
+  - id: host_1
+    account: TU_USUARIO                                             # tu usuario
+- guest_settings:
+  - id: linux-target
+    basevm_config_file: /home/TU_USUARIO/.../images/basevm.xml      # tu ruta
+  - id: win-target
+    basevm_config_file: /home/TU_USUARIO/.../images/basevm_win7.xml # tu ruta</code></pre>
+</div></div>
+
+<div class="step"><div class="num">6</div><div class="step-body">
+  <h3>Levanta el cyberrange</h3>
+  <pre><code>./init_cyberrange.sh 101 cyris/images/cyber_range.yml</code></pre>
+  <div class="why">Hace 3 pasos: instancia con CyRIS → arregla permisos de los clones (<code>chown</code>) → los arranca.
+  <b>Déjalo correr con paciencia</b> (la copia de la imagen de Win7 tarda varios minutos; no presiones Ctrl+C).</div>
+  <div class="ok"><b>¿Cómo sé que quedó?</b> Al final, <code>virsh --connect qemu:///session list --all</code> debe
+  mostrar los 2 nodos en <b>ejecutando</b>. <span class="muted">(CyRIS puede decir "FAILURE" por un tema de permisos
+  en scope session, pero el script recupera los clones — si salen <b>ejecutando</b>, está funcionando.)</span></div>
+</div></div>
+
+<h3>Destruir / reiniciar un range</h3>
+<pre><code>./reset_range.sh 101</code></pre>
+
+<h2>3 · Cómo agregar una vulnerabilidad (ejemplo completo)</h2>
+<div class="card">
+  <p>Con CyRIS <b>no entras a cada VM a configurar la vuln a mano</b>: escribes un script, lo declaras en el YAML,
+  y CyRIS lo aplica solo al instanciar. Ejemplo real:</p>
+
+  <h3>① Crea la carpeta de la vuln (copia la plantilla)</h3>
+  <pre><code>cp -r vulns/linux/00_plantilla vulns/linux/01_sudo_debil</code></pre>
+
+  <h3>② Escribe su <code>setup.sh</code> (lo que la hace vulnerable)</h3>
+  <pre><code>#!/bin/bash
+set -e
+# Vulnerabilidad: usuario con contraseña débil + sudo total sin contraseña
+# (permite escalada de privilegios trivial a root)
+useradd -m soporte
+echo "soporte:123456" | chpasswd
+echo "soporte ALL=(ALL) NOPASSWD:ALL" &gt; /etc/sudoers.d/soporte
+echo "[*] Vuln lista: usuario 'soporte' (pass 123456) con sudo total"</code></pre>
+
+  <h3>③ Decláralo en el <code>cyber_range.yml</code> (nodo <code>linux-target</code>)</h3>
+  <pre><code>tasks:
+  - copy_content:
+    - src: /home/TU_USUARIO/Automated-Cyberrange-Cyris/vulns/linux/01_sudo_debil/setup.sh
+      dst: /root
+  - execute_program:
+    - program: /root/setup.sh
+      interpreter: bash</code></pre>
+
+  <h3>④ Reinstancia</h3>
+  <pre><code>./reset_range.sh 101
+./init_cyberrange.sh 101 cyris/images/cyber_range.yml</code></pre>
+
+  <div class="ok"><b>Resultado:</b> cuando el atacante entre al nodo Linux y encuentre al usuario <code>soporte</code>
+  (SSH / fuerza bruta), al correr <code>sudo -l</code> verá que puede ejecutar todo como root sin contraseña →
+  <b>escalada a root</b>. Esa es la vuln #1 lista. 🎯</div>
+
+  <h3>Reglas de oro (evitan errores)</h3>
+  <ul>
+    <li><code>copy_content → dst</code> debe ser una <b>carpeta que ya exista</b> (<code>/tmp</code>, <code>/root</code>), nunca un archivo.</li>
+    <li><code>execute_program → program</code> debe ser la <b>ruta absoluta a un <code>.sh</code></b>, nunca un comando suelto.</li>
+    <li>En <b>Windows</b>, <code>install_package</code> usa <b>chocolatey</b> (ya viene en la imagen).</li>
+  </ul>
+  <p class="muted">Guía completa (acceso a VMs, IPs, más tipos de task): <code>vulns/GUIA_VULNERABILIDADES.md</code></p>
+</div>
+
+<h2>4 · ¿Qué es automático y qué no?</h2>
+<div class="note">
+  <p><b>Lado host (Debian)</b> <span class="pill tag-auto">instalar.sh</span> — automático: dependencias, grupos,
+  red, <code>bridge.conf</code> (allow all), <code>boto3</code>, llaves, CONFIG.</p>
+  <p><b>Lado imágenes</b> <span class="pill tag-img">drive</span> — horneado en los <code>.tgz</code>: emulador,
+  machine type, llaves SSH, prep de Windows.</p>
+  <p><b>Por entorno</b> <span class="pill tag-env">manual</span> — espacio en disco (si es chico) y ajustar
+  <code>account</code>/rutas en el YAML.</p>
+</div>
+
+<h2>5 · Errores comunes y por qué (Debian vs Ubuntu)</h2>
+<p class="muted">Para entender la adaptación. Agrupados por causa:</p>
+
+<div class="cat o"><h3>🟠 Por Debian 13 + scope session</h3>
+  <ul>
+    <li><b>bridge.conf / qemu-bridge-helper</b> → las VMs sin privilegios necesitan permiso para usar bridges. <span class="muted">Fix: <code>allow all</code>.</span></li>
+    <li><b>Bridge "No such device" (ifup)</b> → Debian usa <code>ifupdown</code> y el estado se queda "pegado". <span class="muted">Fix: reiniciar / limpiar en el reset.</span></li>
+    <li><b>Permisos de clones (chown)</b> → CyRIS crea las imágenes como root y las arranca como usuario → "Permission denied". <span class="muted">Fix: el <code>init_cyberrange.sh</code> hace <code>chown</code> y las arranca.</span></li>
+  </ul>
+</div>
+<div class="cat y"><h3>🟡 Imagen base construida en otro host (Ubuntu viejo)</h3>
+  <ul>
+    <li><code>kvm-spice</code> → en Debian es <code>qemu-system-x86_64</code>.</li>
+    <li><code>machine='pc-i440fx-xenial'</code> → tipo de Ubuntu 16.04; se usa <code>pc</code>. <span class="muted">(Ya arreglado en el <code>.tgz</code>.)</span></li>
+  </ul>
+</div>
+<div class="cat b"><h3>🔵 Requisitos de CyRIS (en cualquier SO)</h3>
+  <ul>
+    <li><code>boto3</code> faltante → CyRIS importa el SDK de AWS aunque uses KVM.</li>
+    <li>Llaves SSH → las bases necesitaban la llave del host (traían la del autor). <span class="muted">Fix: llave de proyecto horneada.</span></li>
+  </ul>
+</div>
+<div class="cat g"><h3>🟢 Del entorno</h3>
+  <ul>
+    <li>"No space on device" → disco root chico. Fix: disco extra montado en <code>cyris/images</code>.</li>
+    <li>CONFIG / rutas → por mover la carpeta. Fix: el script calcula la ruta solo.</li>
+  </ul>
+</div>
+<div class="cat p"><h3>🟣 Del lado de Windows</h3>
+  <ul>
+    <li><b>ExecutionPolicy</b> bloquea scripts (<code>create_ch_acl.ps1</code>). <span class="muted">Warning no fatal.</span></li>
+    <li><code>administrators_authorized_keys</code> → OpenSSH guarda las llaves de admin en otra ruta.</li>
+  </ul>
+</div>
+
+<footer>
+  Automated-Cyberrange-Cyris · Universidad Veracruzana · Entorno aislado, datos ficticios, sin malware real ni propagable.
+</footer>
+
+</div>
+</body>
+</html>
